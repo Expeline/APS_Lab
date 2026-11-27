@@ -1,5 +1,3 @@
-"""Дискретно-событийная модель СМО."""
-
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from enum import IntEnum, StrEnum
@@ -364,7 +362,7 @@ class SimulationEngine:
             "slots": [
                 {
                     "Ячейка": i,
-                    "Заявка": j.id if j else "—",
+                    "Заявка": j.id if j else "-",
                     "Источник": j.source if j else None,
                     "Возраст": self.time - j.arrived if j else None,
                 }

@@ -1,4 +1,3 @@
-"""HTTP-интерфейс событийной модели."""
 
 from collections import OrderedDict
 from dataclasses import dataclass, field
@@ -14,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from .model.model import Config, SimulationEngine, demonstration
 from .model.report import compare, history, run, select_sample, summary
 
-app = FastAPI(title="APS — модель системы массового обслуживания")
+app = FastAPI(title="Модель системы массового обслуживания APS")
 Time = Annotated[float, Field(ge=0.001, le=1e6)]
 MAX_JOBS = 50_000
 
@@ -134,7 +133,7 @@ async def validation_message(_request: Request, error: RequestValidationError):
         message = str(item["msg"]).removeprefix("Value error, ")
         if item["type"] != "value_error":
             message = "проверьте тип и допустимый диапазон значения."
-        details.append(f"{field_name or 'Параметры'} — {message}")
+        details.append(f"{field_name or 'Параметры'}: {message}")
     return JSONResponse(status_code=422, content={"detail": " ".join(details)})
 
 
@@ -235,7 +234,7 @@ def experiments(request: Experiment):
     ]
     best = min(candidates, key=lambda row: (-row["Эффект"], row["Tсист"]), default=None)
     message = (
-        "Среди проверенных конфигураций нет сочетания Pотк ≤ 10% и загрузки 85–95%."
+        "Среди проверенных конфигураций нет сочетания Pотк ≤ 10% и загрузки от 85 до 95%."
         if best is None
         else f"Предпочтительна «{best['Конфигурация']}» с эффектом {best['Эффект']:.2f}. "
         "При равном эффекте выбирается меньшее время в системе."

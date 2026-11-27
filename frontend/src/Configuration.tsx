@@ -39,8 +39,8 @@ export function validation(config: Config) {
   return ''
 }
 
-export function Configuration({ config, setConfig, demo, preset, setPreset, adaptive, setAdaptive, cap, setCap }: {
-  config: Config; setConfig: (value: Config) => void; demo: boolean
+export function Configuration({ config, setConfig, preset, setPreset, adaptive, setAdaptive, cap, setCap }: {
+  config: Config; setConfig: (value: Config) => void
   preset: string; setPreset: (value: string) => void
   adaptive: boolean; setAdaptive: (value: boolean) => void; cap: number; setCap: (value: number) => void
 }) {
@@ -63,45 +63,43 @@ export function Configuration({ config, setConfig, demo, preset, setPreset, adap
         <option value="base">Базовая конфигурация</option>
         <option value="free">{identity.free}</option>
         <option value="overflow">{identity.overflow}</option>
-        <option value="demo">{identity.demo} · фиксированная трасса</option>
       </select>
     </label>
-    {demo ? <p className="note">Поступления и длительности заданы заранее.</p> :
-      <div className="setup-grid">
-        <section className="surface">
-          <h3>Источники</h3>
-          <p className="muted">ИЗ2 · равномерный интервал [a, b]</p>
-          <NumberField label="Число источников" value={config.n} change={resize} min={1} max={20} />
-          <div className="source-list">{config.intervals.map(([a, b], index) =>
-            <fieldset className="source" key={index}>
-              <legend>И{index + 1}</legend>
-              <SourceType index={index} />
-              <div className="fields two">
-                <NumberField label={`И${index + 1} · a`} value={a} change={value => updateInterval(index, 0, value)} min={.001} max={1e6} step="any" />
-                <NumberField label={`И${index + 1} · b`} value={b} change={value => updateInterval(index, 1, value)} min={.001} max={1e6} step="any" />
-              </div>
-            </fieldset>
-          )}</div>
-        </section>
-        <section className="surface">
-          <h3>Приборы и буфер</h3>
-          <p className="muted">ПЗ1 · экспоненциальное время со средним 1/μ</p>
-          <div className="fields two">
-            <NumberField label="Число приборов" value={config.workers} change={value => update('workers', value)} min={1} max={50} />
-            <NumberField label="Ячейки буфера" value={config.capacity} change={value => update('capacity', value)} min={1} max={200} />
-          </div>
-          <NumberField label="Среднее время обслуживания" value={config.meanService} change={value => update('meanService', value)} min={.001} max={1e6} step="any" />
-          <hr />
-          <h3>Параметры прогона</h3>
-          <div className="fields two">
-            <NumberField label="Лимит заявок N" value={config.limit} change={value => update('limit', value)} min={1} max={50000} />
-            <NumberField label="Начальное число (seed)" value={config.seed} change={value => update('seed', value)} min={0} max={2147483647} />
-          </div>
-          <label className="check"><input type="checkbox" checked={adaptive} onChange={event => setAdaptive(event.target.checked)} />
-            Подобрать N по оценке точности для автоматического прогона
-          </label>
-          {adaptive && <NumberField label="Предельное N" value={cap} change={setCap} min={100} max={50000} />}
-        </section>
-      </div>}
+    <div className="setup-grid">
+      <section className="surface">
+        <h3>Источники</h3>
+        <p className="muted">Равномерный интервал [a, b] (ИЗ2)</p>
+        <NumberField label="Число источников" value={config.n} change={resize} min={1} max={20} />
+        <div className="source-list">{config.intervals.map(([a, b], index) =>
+          <fieldset className="source" key={index}>
+            <legend>И{index + 1}</legend>
+            <SourceType index={index} />
+            <div className="fields two">
+              <NumberField label={`И${index + 1}: a`} value={a} change={value => updateInterval(index, 0, value)} min={.001} max={1e6} step="any" />
+              <NumberField label={`И${index + 1}: b`} value={b} change={value => updateInterval(index, 1, value)} min={.001} max={1e6} step="any" />
+            </div>
+          </fieldset>
+        )}</div>
+      </section>
+      <section className="surface">
+        <h3>Приборы и буфер</h3>
+        <p className="muted">Экспоненциальное время со средним 1/μ (ПЗ1)</p>
+        <div className="fields two">
+          <NumberField label="Число приборов" value={config.workers} change={value => update('workers', value)} min={1} max={50} />
+          <NumberField label="Ячейки буфера" value={config.capacity} change={value => update('capacity', value)} min={1} max={200} />
+        </div>
+        <NumberField label="Среднее время обслуживания" value={config.meanService} change={value => update('meanService', value)} min={.001} max={1e6} step="any" />
+        <hr />
+        <h3>Параметры прогона</h3>
+        <div className="fields two">
+          <NumberField label="Лимит заявок N" value={config.limit} change={value => update('limit', value)} min={1} max={50000} />
+          <NumberField label="Начальное число (seed)" value={config.seed} change={value => update('seed', value)} min={0} max={2147483647} />
+        </div>
+        <label className="check"><input type="checkbox" checked={adaptive} onChange={event => setAdaptive(event.target.checked)} />
+          Подобрать N по оценке точности для автоматического прогона
+        </label>
+        {adaptive && <NumberField label="Предельное N" value={cap} change={setCap} min={100} max={50000} />}
+      </section>
+    </div>
   </>
 }

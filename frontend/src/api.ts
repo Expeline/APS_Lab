@@ -60,11 +60,11 @@ async function post<T>(path: string, data?: object): Promise<T> {
 }
 
 export const api = {
-  create: (configuration: Config, demo: boolean) => post<Session>('simulations', { configuration, demo }),
+  create: (configuration: Config) => post<Session>('simulations', { configuration }),
   step: (id: string, count: number) => post<Session & { result?: AutoResult }>(`simulations/${id}/step`, { count }),
   finish: (id: string) => post<Session & { result: AutoResult }>(`simulations/${id}/run`),
-  auto: (configuration: Config, demo: boolean, adaptive: boolean, cap: number) =>
-    post<AutoResult>('auto', { configuration, demo, adaptive, cap }),
+  auto: (configuration: Config, adaptive: boolean, cap: number) =>
+    post<AutoResult>('auto', { configuration, adaptive, cap }),
   compare: (configuration: Config, configurations: Config[], costs: Economics) =>
     post<Experiments>('experiments', { configuration, configurations, ...costs }),
 }

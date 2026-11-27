@@ -47,7 +47,7 @@ export function ExperimentView({ config, busy, error, result, compare }: {
           <NumberField key={key} label={label} value={costs[key]} change={value => setCosts({ ...costs, [key]: value })}
             min={key === 'secondsPerUnit' ? .001 : 0} max={key === 'secondsPerUnit' ? 1e6 : 1e9} step="any" />
         )}</div>
-        <p className="muted">Затраты начисляются на все приборы и ячейки за длительность прогона. Критерии отбора: Pотк ≤ 10%, загрузка 85–95%.</p>
+        <p className="muted">Затраты начисляются на все приборы и ячейки за длительность прогона. Критерии отбора: Pотк ≤ 10%, загрузка от 85 до 95%.</p>
       </section>
       <button className="primary" disabled={busy || !!error}>Сравнить конфигурации</button>
     </form>

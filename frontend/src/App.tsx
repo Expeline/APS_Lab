@@ -5,7 +5,6 @@ import { baseConfig, Configuration, presets, validation } from './Configuration'
 import { ExperimentView } from './ExperimentView'
 import { Results } from './Results'
 import { StepView } from './StepView'
-import { identity } from './variant'
 
 const tabs = { setup: 'Параметры', step: 'Пошагово', results: 'Итоги', experiments: 'Эксперименты' }
 type Tab = keyof typeof tabs
@@ -23,7 +22,6 @@ export default function App() {
   const [error, setError] = useState('')
   const [showValidation, setShowValidation] = useState(false)
   const [resetKey, setResetKey] = useState(0)
-  const demo = preset === 'demo'
   const invalid = validation(config)
 
   async function action(callback: () => Promise<void>) {
@@ -41,18 +39,17 @@ export default function App() {
   function start(automatic: boolean) {
     setError('')
     setShowValidation(true)
-    if (!demo && invalid) return
-    if (automatic && !demo && adaptive && (!Number.isInteger(cap) || cap < 100 || cap > 50000)) {
+    if (invalid) return
+    if (automatic && adaptive && (!Number.isInteger(cap) || cap < 100 || cap > 50000)) {
       setError('Предельное N должно быть целым числом от 100 до 50 000.')
       return
     }
     void action(async () => {
-      const settings = demo ? baseConfig : config
       if (automatic) {
-        setResult(await api.auto(settings, demo, !demo && adaptive, !demo && adaptive ? cap : 10000))
+        setResult(await api.auto(config, adaptive, adaptive ? cap : 10000))
         setTab('results')
       } else {
-        setSession(await api.create(settings, demo))
+        setSession(await api.create(config))
         setTab('step')
       }
     })
@@ -79,12 +76,7 @@ export default function App() {
     void action(async () => setExperiments(await api.compare(config, options, costs)))
   }
 
-  return <>
-    <header className="masthead"><div className="frame heading">
-      <div className="wordmark" aria-hidden="true">APS</div>
-      <div><h1>{identity.title}</h1><p>{identity.student}</p></div>
-      <div className="formula">{identity.formula}</div>
-    </div></header>
+  return (
     <main className="frame">
       <nav className="navigation" aria-label="Режимы программы">
         {(Object.keys(tabs) as Tab[]).map(value =>
@@ -95,10 +87,10 @@ export default function App() {
       {busy && <p className="note" role="status">Выполняется запрос…</p>}
       {error && <p className="callout" role="alert">{error}</p>}
       <section className="workspace" aria-labelledby="page-heading">
-        <h2 id="page-heading">{tab === 'setup' ? 'Настройка модели' : tabs[tab]}</h2>
+        <h1 id="page-heading">{tab === 'setup' ? 'Настройка модели' : tabs[tab]}</h1>
         <div hidden={tab !== 'setup'}>
-          <Configuration key={resetKey} {...{ config, setConfig, demo, preset, adaptive, setAdaptive, cap, setCap }} setPreset={selectPreset} />
-          {!demo && showValidation && invalid && <p className="callout" role="alert">{invalid}</p>}
+          <Configuration key={resetKey} {...{ config, setConfig, preset, adaptive, setAdaptive, cap, setCap }} setPreset={selectPreset} />
+          {showValidation && invalid && <p className="callout" role="alert">{invalid}</p>}
           <div className="buttons controls">
             <button className="primary" disabled={busy} onClick={() => start(false)}>Начать пошагово</button>
             <button disabled={busy} onClick={() => start(true)}>Запустить автоматически</button>
@@ -121,5 +113,5 @@ export default function App() {
           config={config} busy={busy} error={invalid} result={experiments} compare={compare} /></div>
       </section>
     </main>
-  </>
+  )
 }

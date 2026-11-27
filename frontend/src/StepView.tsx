@@ -9,15 +9,15 @@ function StateMap({ snapshot }: { snapshot: Snapshot }) {
       <div className="tiles">{snapshot.sources.map(row =>
         <div className="tile" key={String(row.Источник)}>
           <strong>И{row.Источник}</strong><span>Создано {row.Создано}</span>
-          <small>Следующий · {display(row['Следующий приход'])}</small>
+          <small>Следующее поступление: {display(row['Следующий приход'])}</small>
         </div>
       )}</div>
     </article>
     <article><h3>Буфер</h3>
       <div className="tiles">{snapshot.slots.map(row => {
         const pointer = BufferPointer(snapshot, row)
-        return <div className={`tile ${row.Заявка !== '—' ? 'occupied' : ''} ${pointer ? 'pointer' : ''}`} key={String(row.Ячейка)}>
-          <strong>Ячейка {row.Ячейка}</strong><span>{row.Заявка === '—' ? 'Свободна' : row.Заявка}</span>
+        return <div className={`tile ${row.Заявка !== '-' ? 'occupied' : ''} ${pointer ? 'pointer' : ''}`} key={String(row.Ячейка)}>
+          <strong>Ячейка {row.Ячейка}</strong><span>{row.Заявка === '-' ? 'Свободна' : row.Заявка}</span>
           {pointer && <small>Указатель буфера</small>}
         </div>
       })}</div>
@@ -59,16 +59,16 @@ export function StepView({ session, step, finish, busy }: {
       )}
     </div>
     <StateMap snapshot={state} />
-    <p className="note">Д2П2 · указатель приборов → П{state.workerPointer}</p>
+    <p className="note">Указатель приборов (Д2П2): П{state.workerPointer}</p>
     <VariantPanel snapshot={state} />
-    {state.lastEviction && <p className="callout">Последнее вытеснение · t = {display(state.lastEviction.Время)} · {state.lastEviction.Заявка} · {state.lastEviction.Подробности}</p>}
+    {state.lastEviction && <p className="callout">Последнее вытеснение: {state.lastEviction.Заявка} (t = {display(state.lastEviction.Время)}). {state.lastEviction.Подробности}</p>}
     <div className="table-grid">
       <Table title="Календарь особых событий" rows={state.calendar} empty="Календарь пуст." />
       <Table title="Журнал действий перехода" rows={state.actions} />
       <Table title="Состояние источников" rows={state.sources} />
       <Table title="Состояние приборов" rows={state.workers} />
       <Table title="Все ячейки буфера" rows={state.slots} />
-      <Table title="История заявок · последние 500" rows={state.history} />
+      <Table title="История заявок (последние 500)" rows={state.history} />
     </div>
   </>
 }

@@ -1,5 +1,3 @@
-"""Статистика выполненных заявок и сравнение конфигураций."""
-
 from dataclasses import replace
 from math import ceil, sqrt
 from statistics import mean, pvariance

@@ -1,5 +1,3 @@
-"""Правила размещения и извлечения заявок."""
-
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum

@@ -1,14 +1,14 @@
 import type { Row } from './api'
 
 export function display(value: Row[string], key = '') {
-  if (value == null || value === '') return '—'
+  if (value == null || value === '') return '-'
   if (typeof value === 'number') {
     if (['Pотк', 'Kисп', 'Доля отказов', 'Отклонение K от 0,90', 'Оценка относительной погрешности'].includes(key)) {
       return new Intl.NumberFormat('ru', { style: 'percent', maximumFractionDigits: 2 }).format(value)
     }
     return new Intl.NumberFormat('ru', { maximumFractionDigits: 5 }).format(value)
   }
-  if (typeof value === 'boolean') return value ? 'Да' : '—'
+  if (typeof value === 'boolean') return value ? 'Да' : '-'
   return value
 }
 
